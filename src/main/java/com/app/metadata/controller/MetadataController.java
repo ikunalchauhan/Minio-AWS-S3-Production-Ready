@@ -96,7 +96,7 @@ public class MetadataController {
     @Operation(summary = "Get metadata by file status",
                 description = "Returns metadata filtered by file status.")
     public Page<FileMetadata> searchByStatus(@PathVariable
-                                                 @Parameter(description = "File status (ACTIVE, ARCHIVED, DELETED)")
+                                                 @Parameter(description = "File type (IMAGE, VIDEO, AUDIO, PDF, WORD, EXCEL, etc.)")
                                                  FileStatus status,
 
                                              @RequestParam(defaultValue = "0")
@@ -112,7 +112,7 @@ public class MetadataController {
     @Operation(summary = "Get metadata by file type",
                 description = "Returns metadata filtered by file type.")
     public Page<FileMetadata> searchByFileType(@PathVariable
-                                                   @Parameter(description = "File type (IMAGE, VIDEO, PDF, etc.)")
+                                                   @Parameter(description = "File type (IMAGE, VIDEO, AUDIO, PDF, WORD, EXCEL, etc.)")
                                                    String fileType,
 
                                                @RequestParam(defaultValue = "0")
