@@ -12,6 +12,7 @@ import com.app.storage.entity.FileStatus;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.aggregation.*;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
@@ -29,7 +30,9 @@ public class StorageStatisticsRepositoryImpl implements StorageStatisticsReposit
     @Override
     public StorageOverviewResponse getOverview() {
 
-        long totalFiles = mongoTemplate.count(null, FileMetadata.class);
+        Query query = new Query();
+
+        long totalFiles = mongoTemplate.count(query, FileMetadata.class);
 
         long totalBuckets = mongoTemplate
                 .query(FileMetadata.class)
@@ -39,20 +42,21 @@ public class StorageStatisticsRepositoryImpl implements StorageStatisticsReposit
                 .size();
 
         Aggregation aggregation = Aggregation.newAggregation(
-                Aggregation.group().sum("fileSize").as("totalSize")
+                Aggregation.group()
+                        .sum("fileSize")
+                        .as("totalSize")
         );
 
-        AggregationResults<SizeResult> result =
+        AggregationResults<SizeResult> results =
                 mongoTemplate.aggregate(
                         aggregation,
                         FileMetadata.class,
-                        SizeResult.class);
+                        SizeResult.class
+                );
 
-        long totalSize = 0;
-
-        if (!result.getMappedResults().isEmpty()) {
-            totalSize = result.getMappedResults().get(0).getTotalSize();
-        }
+        long totalSize = results.getMappedResults().isEmpty()
+                ? 0L
+                : results.getMappedResults().getFirst().getTotalSize();
 
         return new StorageOverviewResponse(
                 totalFiles,
